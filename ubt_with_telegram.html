@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пробный ҰБТ</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#003F8A;--gold:#E8B84B;--light:#EEF3FA;--white:#fff;
+  --dark:#0A1628;--muted:#5A6B85;--border:#D0DCF0;
+  --green:#1A8A4A;--red:#C0392B;--selected:#D6E8FF;--hover:#F0F6FF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Golos Text',sans-serif;background:var(--light);color:var(--dark);min-height:100vh;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* LOGIN */
+#loginScreen{
+  background: #0A0A0A;
+  align-items:center;justify-content:center;padding:2rem;position:relative;overflow:hidden;
+}
+#loginScreen::before{
+  content:'';position:absolute;
+  top:-200px;right:-200px;
+  width:600px;height:600px;border-radius:50%;
+  background: radial-gradient(circle, rgba(26,138,74,0.18) 0%, transparent 70%);
+}
+#loginScreen::after{
+  content:'';position:absolute;
+  bottom:-150px;left:-150px;
+  width:500px;height:500px;border-radius:50%;
+  background: radial-gradient(circle, rgba(26,138,74,0.10) 0%, transparent 70%);
+}
+.login-split{
+  display:flex;width:100%;max-width:900px;min-height:560px;
+  border-radius:24px;overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.6);
+  position:relative;z-index:1;
+}
+.login-left{
+  flex:1;
+  background:#111;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:flex-start;
+  padding:3rem 3rem;
+  border-right:1px solid rgba(255,255,255,.07);
+  position:relative;overflow:hidden;
+}
+.login-left::before{
+  content:'';position:absolute;
+  bottom:-80px;right:-80px;
+  width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(26,138,74,.22) 0%,transparent 70%);
+}
+.login-left-tag{
+  font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(255,255,255,.35);margin-bottom:2.5rem;
+}
+.login-left-title{
+  font-family:'Unbounded',sans-serif;
+  font-size:32px;font-weight:700;color:#fff;
+  line-height:1.2;margin-bottom:1rem;
+}
+.login-left-title span{color:#1A8A4A;}
+.login-left-desc{
+  font-size:14px;color:rgba(255,255,255,.45);line-height:1.8;
+  margin-bottom:2.5rem;
+}
+.login-left-pills{display:flex;flex-direction:column;gap:10px;}
+.login-pill{
+  display:flex;align-items:center;gap:10px;
+  font-size:13px;color:rgba(255,255,255,.6);
+}
+.login-pill-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:#1A8A4A;flex-shrink:0;
+}
+.login-right{
+  width:380px;flex-shrink:0;
+  background:#fff;
+  display:flex;flex-direction:column;
+  justify-content:center;
+  padding:3rem 2.5rem;
+}
+.login-logo-wrap{margin-bottom:2rem;}
+.login-logo-wrap img{height:40px;
+  filter: invert(1) brightness(0);
+}
+.login-title{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;color:var(--dark);margin-bottom:.35rem;line-height:1.3;}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:1.75rem;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:.35rem;letter-spacing:.08em;text-transform:uppercase;}
+.form-group input{width:100%;padding:.8rem 1rem;border:1.5px solid var(--border);border-radius:10px;font-family:'Golos Text',sans-serif;font-size:15px;color:var(--dark);background:#FAFAFA;outline:none;transition:border-color .2s,background .2s;}
+.form-group input:focus{border-color:#1A8A4A;background:white;box-shadow:0 0 0 3px rgba(26,138,74,.08);}
+.btn-start{width:100%;padding:.95rem;background:#1A8A4A;color:white;border:none;border-radius:10px;font-family:'Unbounded',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,transform .1s;margin-top:.5rem;letter-spacing:.04em;}
+.btn-start:hover{background:#157a3f;}
+.btn-start:active{transform:scale(.98);}
+.login-info{margin-top:1.25rem;background:#F4FBF7;border:1px solid #C8E8D4;border-radius:10px;padding:.9rem 1rem;display:flex;gap:.75rem;align-items:flex-start;}
+.login-info p{font-size:12px;color:#3a6b4e;line-height:1.6;}
+.login-info strong{color:#0f5c31;}
+
+/* EXAM HEADER */
+#examScreen{background:var(--light);}
+.exam-header{background:var(--blue);color:white;padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2);}
+.exam-header-left{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em;}
+.exam-header-left span{font-family:'Golos Text',sans-serif;font-weight:400;font-size:13px;opacity:.75;margin-left:.75rem;}
+.timer-box{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:8px;padding:6px 14px;font-family:'Unbounded',sans-serif;font-size:17px;font-weight:600;letter-spacing:.05em;}
+.timer-box.warning{background:rgba(232,184,75,.3);color:var(--gold);}
+
+/* BODY */
+.exam-body{display:flex;max-width:1240px;margin:0 auto;padding:1.5rem;gap:1.5rem;flex:1;}
+.exam-sidebar{width:260px;flex-shrink:0;position:sticky;top:76px;height:fit-content;max-height:calc(100vh - 90px);overflow-y:auto;}
+.sidebar-card{background:white;border-radius:14px;border:1px solid var(--border);padding:1.25rem;margin-bottom:1rem;}
+.sidebar-card h3{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem;}
+.subject-tabs{display:flex;flex-direction:column;gap:4px;}
+.subject-tab{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .15s;border:1px solid transparent;}
+.subject-tab:hover{background:var(--light);color:var(--dark);}
+.subject-tab.active{background:var(--selected);color:var(--blue);border-color:#B0CCEE;font-weight:600;}
+.sub-progress{font-size:11px;background:var(--light);padding:2px 8px;border-radius:20px;color:var(--muted);}
+.subject-tab.active .sub-progress{background:rgba(0,63,138,.12);color:var(--blue);}
+.progress-stats{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:.5rem;}
+.progress-bar-wrap{height:6px;background:var(--border);border-radius:99px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:var(--blue);border-radius:99px;transition:width .3s;}
+.q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:.75rem;}
+.q-dot{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:white;color:var(--muted);transition:all .15s;}
+.q-dot:hover{border-color:var(--blue);color:var(--blue);}
+.q-dot.answered{background:var(--blue);border-color:var(--blue);color:white;}
+.q-dot.partial{background:var(--gold);border-color:var(--gold);color:white;}
+.q-dot.current{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 2px rgba(232,184,75,.25);}
+.q-dot.answered.current{background:var(--blue);border-color:var(--gold);color:white;}
+
+/* MAIN */
+.exam-main{flex:1;min-width:0;}
+.subject-header{background:white;border-radius:14px;border:1px solid var(--border);padding:1rem 1.5rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;}
+.subject-name{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:600;color:var(--blue);}
+.subject-meta{font-size:13px;color:var(--muted);}
+
+/* READING TEXT BLOCK */
+.text-block{background:#FFFDF5;border:1.5px solid #E8D88A;border-radius:14px;padding:1.5rem 1.75rem;margin-bottom:1rem;}
+.text-block-label{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#8A6000;margin-bottom:.75rem;display:flex;align-items:center;gap:8px;}
+.text-block-label::after{content:'';flex:1;height:1px;background:#E8D88A;}
+.text-block-content{font-size:15px;line-height:1.85;color:var(--dark);white-space:pre-wrap;}
+.text-block-toggle{font-size:12px;color:var(--blue);cursor:pointer;margin-top:.75rem;font-weight:600;user-select:none;}
+.text-block-toggle:hover{text-decoration:underline;}
+
+/* QUESTION CARD */
+.question-card{background:white;border-radius:14px;border:1px solid var(--border);padding:2rem;margin-bottom:1rem;}
+.question-num{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem;}
+.question-badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;margin-left:8px;font-weight:600;}
+.badge-match{background:#FFF3D6;color:#8A6000;}
+.badge-multi{background:#E8F7EE;color:#1A8A4A;}
+.question-text{font-size:16px;line-height:1.7;color:var(--dark);margin-bottom:1.5rem;font-weight:500;}
+
+/* OPTIONS */
+.options-list{display:flex;flex-direction:column;gap:10px;}
+.option-item{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;transition:all .15s;}
+.option-item:hover{border-color:var(--blue);background:var(--hover);}
+.option-item.selected{background:var(--selected);border-color:var(--blue);}
+.option-letter{width:32px;height:32px;border-radius:8px;background:var(--light);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--muted);flex-shrink:0;transition:all .15s;margin-top:2px;}
+.option-item.selected .option-letter{background:var(--blue);border-color:var(--blue);color:white;}
+.option-text{font-size:15px;line-height:1.5;padding-top:4px;}
+
+/* MATCH */
+.match-container{display:flex;flex-direction:column;gap:14px;}
+.match-row{display:flex;align-items:center;gap:12px;}
+.match-left{flex:1;background:var(--light);border-radius:9px;padding:10px 14px;font-size:14px;font-weight:500;border:1px solid var(--border);}
+.match-arrow{font-size:18px;color:var(--muted);flex-shrink:0;}
+.match-select{flex:1;padding:10px 12px;border-radius:9px;border:1.5px solid var(--border);font-family:'Golos Text',sans-serif;font-size:14px;color:var(--dark);background:white;cursor:pointer;outline:none;transition:border-color .2s;}
+.match-select:focus,.match-select.filled{border-color:var(--blue);background:var(--selected);}
+
+/* MULTI */
+.multi-list{display:flex;flex-direction:column;gap:10px;}
+.multi-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;transition:all .15s;}
+.multi-item:hover{border-color:var(--blue);background:var(--hover);}
+.multi-item.selected{background:var(--selected);border-color:var(--blue);}
+.multi-checkbox{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all .15s;font-size:13px;}
+.multi-item.selected .multi-checkbox{background:var(--blue);border-color:var(--blue);color:white;}
+.multi-text{font-size:15px;line-height:1.5;}
+
+/* NAV */
+.nav-row{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:1rem;}
+.btn-nav{padding:10px 22px;border-radius:9px;border:1.5px solid var(--border);background:white;font-family:'Golos Text',sans-serif;font-size:14px;font-weight:600;cursor:pointer;color:var(--dark);transition:all .15s;}
+.btn-nav:hover{border-color:var(--blue);color:var(--blue);}
+.btn-nav.primary{background:var(--blue);color:white;border-color:var(--blue);}
+.btn-nav.primary:hover{background:#00306E;}
+.btn-nav.danger{background:var(--red);color:white;border-color:var(--red);}
+.btn-nav.danger:hover{background:#9c2e22;}
+.btn-nav:disabled{opacity:.35;cursor:not-allowed;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,20,50,.55);z-index:1000;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:white;border-radius:18px;padding:2.5rem;max-width:420px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.25);text-align:center;}
+.modal-icon{font-size:48px;margin-bottom:1rem;}
+.modal-title{font-family:'Unbounded',sans-serif;font-size:19px;font-weight:700;color:var(--dark);margin-bottom:.75rem;}
+.modal-text{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:1.75rem;}
+.modal-btns{display:flex;gap:10px;}
+.modal-btns button{flex:1;padding:12px;border-radius:10px;border:none;font-family:'Golos Text',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;}
+.btn-cancel{background:var(--light);color:var(--muted);}
+.btn-cancel:hover{background:var(--border);}
+.btn-confirm{background:var(--red);color:white;}
+.btn-confirm:hover{background:#9c2e22;}
+
+/* RESULT */
+#resultScreen{background:var(--light);align-items:center;justify-content:center;padding:2rem;}
+.result-card{background:white;border-radius:20px;border:1px solid var(--border);padding:3rem 2.5rem;max-width:680px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.08);}
+.result-header{text-align:center;margin-bottom:2.5rem;padding-bottom:2rem;border-bottom:1px solid var(--border);}
+.result-medal{font-size:60px;margin-bottom:.5rem;}
+.result-name{font-family:'Unbounded',sans-serif;font-size:14px;color:var(--muted);letter-spacing:.05em;margin-bottom:.5rem;}
+.result-score{font-family:'Unbounded',sans-serif;font-size:56px;font-weight:700;color:var(--blue);line-height:1;margin-bottom:.25rem;}
+.result-score span{font-size:24px;color:var(--muted);font-weight:400;}
+.result-percent{font-size:16px;color:var(--muted);}
+.result-subjects{display:flex;flex-direction:column;gap:10px;margin-bottom:2rem;}
+.result-subject-row{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--light);border-radius:10px;}
+.rsr-name{flex:1;font-size:14px;font-weight:500;}
+.rsr-bar-wrap{flex:2;height:7px;background:var(--border);border-radius:99px;overflow:hidden;}
+.rsr-bar{height:100%;border-radius:99px;background:var(--blue);transition:width .6s;}
+.rsr-score{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:600;color:var(--blue);min-width:55px;text-align:right;}
+.result-note{text-align:center;font-size:13px;color:var(--muted);line-height:1.7;padding:1rem;background:var(--light);border-radius:10px;}
+.unanswered-warning{display:none;background:#FFF8E7;border:1px solid #F0D080;border-radius:8px;padding:10px 14px;font-size:13px;color:#8A6000;margin-bottom:1rem;}
+.unanswered-warning.show{display:block;}
+
+@media(max-width:768px){.exam-sidebar{display:none;}.exam-body{padding:1rem;}.question-card{padding:1.25rem;}.match-row{flex-direction:column;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-split">
+    <div class="login-left">
+      <div class="login-left-tag">Білім платформасы</div>
+      <div class="login-left-title">Сынақ<br>тесті <span>2027</span></div>
+      <div class="login-left-desc">Нақты ҰБТ форматындағы<br>толыққанды дайындық тесті</div>
+      <div class="login-left-pills">
+        <div class="login-pill"><div class="login-pill-dot"></div>120 сұрақ · 5 пән</div>
+        <div class="login-pill"><div class="login-pill-dot"></div>4 сағат тапсыру уақыты</div>
+        <div class="login-pill"><div class="login-pill-dot"></div>Нәтиже тест аяқталысымен</div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-logo-wrap"><img src="data:image/png;base64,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" alt="Glucose"></div>
+      <div class="login-title">Кіру</div>
+      <div class="login-sub">Аты-жөніңізді енгізіңіз</div>
+    <div class="form-group"><label>Тегі</label><input type="text" id="lastName" placeholder="Ахметов" autocomplete="off"></div>
+    <div class="form-group"><label>Аты</label><input type="text" id="firstName" placeholder="Алибек" autocomplete="off"></div>
+    <button class="btn-start" onclick="startExam()">Тестті бастау →</button>
+    <div class="login-info">
+      <div style="font-size:20px">ℹ️</div>
+      <p><strong>120 сұрақ · 5 пән</strong><br>Тапсыру уақыты: <strong>4 сағат</strong><br>Барлық сұраққа жауап беруге тырысыңыз</p>
+    </div>
+    </div><!-- /login-right -->
+  </div><!-- /login-split -->
+</div>
+
+<!-- EXAM -->
+<div id="examScreen" class="screen">
+  <div class="exam-header">
+    <div class="exam-header-left">Сынақ тесті 2027 <span id="headerName"></span></div>
+    <div class="timer-box" id="timerBox">⏱ <span id="timerDisplay">4:00:00</span></div>
+  </div>
+  <div class="exam-body">
+    <div class="exam-sidebar">
+      <div class="sidebar-card">
+        <h3>Пәндер</h3>
+        <div class="subject-tabs" id="subjectTabs"></div>
+      </div>
+      <div class="sidebar-card">
+        <h3>Барысы</h3>
+        <div class="progress-stats"><span id="answeredCount">0 жауап</span><span id="totalCountSidebar">/ 120</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="q-grid" id="qGrid"></div>
+      </div>
+    </div>
+    <div class="exam-main">
+      <div class="subject-header">
+        <div class="subject-name" id="currentSubjectName"></div>
+        <div class="subject-meta" id="currentSubjectMeta"></div>
+      </div>
+      <div class="unanswered-warning" id="unansweredWarning">⚠️ Барлық сұраққа жауап берілмеген. Тест аяқтағыңыз келе ме?</div>
+      <div id="textBlockArea"></div>
+      <div class="question-card" id="questionCard">
+        <div class="question-num" id="questionNum"></div>
+        <div class="question-text" id="questionText"></div>
+        <div id="questionBody"></div>
+      </div>
+      <div class="nav-row">
+        <button class="btn-nav" id="btnPrev" onclick="navigate(-1)">← Алдыңғы</button>
+        <button class="btn-nav danger" onclick="confirmFinish()">Тестті аяқтау</button>
+        <button class="btn-nav primary" id="btnNext" onclick="navigate(1)">Келесі →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-icon">🏁</div>
+    <div class="modal-title">Тестті аяқтау</div>
+    <div class="modal-text" id="modalText"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Жоқ, жалғастыру</button>
+      <button class="btn-confirm" onclick="finishExam()">Иә, аяқтау</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="resultScreen" class="screen">
+  <div class="result-card">
+    <div class="result-header">
+      <div class="result-medal" id="resultMedal">🎯</div>
+      <div class="result-name" id="resultName"></div>
+      <div class="result-score" id="resultScore">0 <span>/ 120</span></div>
+      <div class="result-percent" id="resultPercent"></div>
+    </div>
+    <div class="result-subjects" id="resultSubjects"></div>
+    <div class="result-note">Бұл пробный нәтиже. Нақты ҰБТ-да тапсыру шарттары ресми нұсқаулыққа сәйкес болады.</div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// МӘТІНДЕР (Оқу сауаттылығы үшін)
+// ════════════════════════════════════════════
+const TEXTS = {
+  matn1: {
+    label: '1-мәтін',
+    content: `Тойға немесе асқа қымыз әкелген сабаны біржолата сарқып босатпайды, түбінде міндетті түрде бір ожау болса да қымыз қалуы керек. Жерге төгілген ақты (сүт, айран) басуға болмайды. Сүт төгілген жерге тұз себеді. Іркітті ашық далада піспейді, құты кетіп қалады. Сауылған сүттің бетін ашып қоюға болмайды. Беті ашық қалса, шаң-тозаң немесе улы жәндіктер түсіп кетіп, сүтті бүлдіреді. Сүтті үрлеп ішпейді, майлылығы азаяды. Сүттен жасалған тағамдарды жерге түкіріп тастауға болмайды. Сүт тағамдарын жерге түкіріп тастау күнә болып саналады. Сүт сауатын шелекті су басына апармайды, құты кетіп қалады. Ақтың жуындысын адам жүретін жерге төгуге болмайды.
+Малдың бірінші сауымынан алынған майды асқа қолданбайды. Онымен босағаны, табалдырықтың жоғарғы бөлігін майлайды.`
+  },
+  matn2: {
+    label: '2-мәтін',
+    content: `Үйге келген қонақ ілулі тұрған кимешектің үлгісіне қарап-ақ, отбасындағы әйелдердің жас мөлшері, талғамы мен дәрежесінен хабардар болған. Демек, кимешек әрі төлқұжат, әрі мінездеме рөлін атқарған.
+«Кимешек – пайғамбардың ноқтасы» деген де сөз бар. Бұл жерде «ноқта» сөзі тура мағынасында емес, бейнелі мағынада: тыйым, тәртіп, белгілі бір өлшем деген түсінікті білдіреді. Кимешектің өзге мұсылман әйелдер бас киімінен ерекшелігі – тек басты жабатын бүркеншектігі ғана емес, салтанатты да сәнді әшекейі мен әдемі пішіні. Кимешек әр аймақтың тұрмыс қажеттігінен туындағанын, ортақ өндірістік қатынастардың болмағанын ескерсек, сырт көзге ғана бөлек болып көрінеді. Ал, жақынырақ танысып, бізге жеткен пішім үлгілерін сараласақ, негізгі басты ұстанымы ортақ. Яғни мәні сақталады, сәні уақыт үрдісіне, жеке ісмердің шеберлік деңгейіне, ой-қиялы мен өресіне сай өзгереді. Алайда ортақ қағидасы бұзылмады. Әр өңір өзінше әртүрлі қолданды. Біреу ойығын ойып, біреу жиегін жиып, біреу өңірін сырып киді. Бәрі пайдасын біліп киді.`
+  },
+  matn3: {
+    label: '3-мәтін: «Сабыр түбі – сары алтын»',
+    content: `Бір патшаның ғажайып бағы болыпты. Бақта небір әдемі гүлдер мен ғажап ағаштар өсіпті. Патша ғажайып бақты баптау үшін бағбандарды алдыртыпты. Бағбандарға: «Егер кімде-кім ең әдемі гүл өсіретін болса, соған теңдесі жоқ сыйлық берем», – депті. Сөйтіп, әрбір бағбанға жер телімін беріпті.
+
+Бірінші бағбан райхангүлдің бүр жарғанын көре сала қуаныштан жүрегі жарыла жаздапты. Ол райхангүл тезірек ашылсын деген оймен гүл күлтелерін қолымен ашып тастапты. Бағбанның асыққаны соншалық – райхангүлі жұлынып, жұлмаланып, солып қалыпты.
+
+Екінші бағбан гүлдерін шыны құтыда өсірмекші болыпты. Күні бойы құтының қақпағын бір сәтке ғана ашады. Біраз күндер өткенде гүл бүрін жарады. Гүлдің өскеніне көзі жеткен бағбан құтының қақпағын ашады. Гүл сабағының нәзіктігі соншалық – сәл ғана соққан желге шыдай алмай, үзіліп түсіп қалады.
+
+Үшінші бағбан гүлдің бүр жара бастағанын көре сала шыдай алмастан, оны үзіп алып, «Қараңдаршы, мен ең әдемі гүл өсірдім!» – деп айқайлап, патша сарайына қарай жүгіре жөнеледі. Сарайға жеткенше гүлі солып қалады.
+
+Гүл өсіру үшін ең бастысы – уақыт және жылылық қажет екенін білген бір ғана бағбан ешқайда асықпады. Сондықтан ол гүл өскіндерін аялап бақты, суарды, желден қорғады және оның гүлдеуін шыдамдылықпен күтті. Осылайша бағбан аңқыған хош иісті әсем гүл бағын өсірді.
+
+Патша оған риза болып, осындай ғажайып гүл бағын өсірудің сыры неде екенін сұрайды. Сонда бағбан оның сыры сабырлылықта екенін айтады. Осылайша сабырлылықтың арқасында ол бағбан патшаның сыйлығына ие болыпты.`
+  },
+
+  // ── БИОЛОГИЯ МӘТІНДЕРІ ──
+  bio_ojj: {
+    label: 'Контекстік тапсырма: Орталық жүйке жүйесі',
+    content: `Орталық жүйке жүйесіне ми мен жұлын кіреді. Орталық жүйке жүйесінің басты және арнайы қызметі – іс жүзінде біздің барлық әрекетімізге жауап қайтаратын рефлекстерді жүзеге асыру. Орталық жүйке жүйесі барлық қалған мүшелермен және жүйелермен шеткі жүйке жүйесі арқылы байланысады, оларға бас сүйек-ми жүйкелері және жұлын жүйкелері жатады.`
+  },
+
+  // ── ХИМИЯ МӘТІНДЕРІ ──
+  chem_gas: {
+    label: 'Контекстік тапсырма: Газдардың қасиеттері',
+    content: `Кейбір газдардың өзіне тән иісі болса, кейбір газдар өзінің түсімен ерекшеленеді. Мысалы фосген (COCl₂) көгерген шөптің иісі тәріздес иісі бар улы газ. Арсин – сарымсақ иісті улы газ. Хлор (V) оксиді – өзіне тән спецификалық иісі бар сары газ. Азот (II) оксиді – түссіз газ, бірақ бөлме температурасында оттек қатысында оңай қызыл-қоңыр түсті азот диоксидіне дейін тотығады. Сутек – ең жеңіл, түссіз, иіссіз газ.
+
+Кейбір газдар химиялық қасиеттері бойынша ерекшеленеді. Мысалы, фтор сутек – түссіз газ. Ерітінділерінде әлсіз қышқыл, бірақ шыны мен SiO₂ еріте алады, сондықтан оны балқытқыш қышқыл деп те атайды. Иіс газы – көгілдір жалынмен жанатын, иіссіз улы газ. Ал азот диоксиді – улы, өткір иісті газ. Суда ерігенде азотты және азот қышқылының қоспасын түзеді.
+
+Кейбір газдар өзінің тұрақтылығымен ерекшеленеді. Мысалы, азот – химиялық қасиеті жағынан инертті, түссіз, иіссіз газ. Химиялық қасиеті жағынан жоғарыда аталған газдардан ерекшеленетін газ – аммиак. Ол өткір иісті түссіз газ болып келеді, ылғалданған индикатор қағазында негіздік қасиет көрсетеді. Зертханада аммоний хлориді мен кальций гидроксидінің кристалдарының қоспасын қыздыру арқылы алынады. Өнеркәсіпте азот пен сутек газынан синтездеп алады.`
+  }
+};
+
+// ════════════════════════════════════════════
+// СҰРАҚТАР БАЗАСЫ
+// ════════════════════════════════════════════
+const SUBJECTS = [
+// ─────────────────────────────────
+// 1. ОҚУ САУАТТЫЛЫҒЫ — 10 сұрақ
+// ─────────────────────────────────
+{
+  id:'literacy', name:'Оқу сауаттылығы', shortName:'Оқу сауаттылығы', count:10,
+  questions:[
+    { type:'single', textId:'matn1', text:'Мәтіндегі сабаға қатысты тағам түрі', options:['айран','қымыз','май','сүт'], answer:1 },
+    { type:'single', textId:'matn1', text:'Сүт сауатын шелекті су басына апармау ырымының мәні', options:['майлылығы азаяды','сүтті бүлдіреді','құты кетіп қалады','улы жәндіктер түседі'], answer:2 },
+    { type:'single', textId:'matn2', text:'Жеке ісмер өзгерте алады', options:['Мәнін','Матасын','Сәнін','Атауын'], answer:2 },
+    { type:'single', textId:'matn2', text:'Кимешектің ерекшелігі туралы мәтінде айтылған ойға сәйкес келетін мақал', options:['Ағаш көркі – жапырақ, Адам көркі – шүберек.','Кісінің кісілігі Киімінде емес, білімінде.','Кеңесті хан азбайды, Кең киім тозбайды.','Анадан өнеге көрмеген қыз жаман, Атадан тағылым алмаған ұл жаман'], answer:0 },
+    { type:'single', textId:'matn2', text:'Қонақ отбасындағы әйелдің жас мөлшерінен хабардар болған', options:['Әшекейі арқылы','Ісмерлігі арқылы','Кимешегі арқылы','Кісі күтуі арқылы'], answer:2 },
+    { type:'single', textId:'matn3', text:'Хош иісті гүл бағын өсірудің сыры', options:['Ұқыптылық','Еңбекқорлық','Ақылдылық','Сабырлылық'], answer:3 },
+    { type:'single', textId:'matn3', text:'Төртінші бағбанның ойынша гүл өсіру үшін қажет ең басты нәрсе', options:['Уақыт және жылылық','Су мен топырақ','Топырақ пен күннің көзі','Уақыт пен көлеңке'], answer:0 },
+    { type:'single', textId:'matn3', text:'Бірінші және үшінші бағбанның іс-әрекетіндегі кемшілік', options:['Ұқыпсыздық','Асығыстық','Жігерсіздік','Шалағайлық'], answer:1 },
+    { type:'single', textId:'matn3', text:'Патшаның бағбандарға бергені', options:['Райхангүл','Жер телімі','Сыйлық','Гүл тұқымы'], answer:1 },
+    { type:'single', textId:'matn3', text:'Мәтін оқиғасына қатысатын бағбандардың саны', options:['4','3','6','2'], answer:0 },
+  ]
+},
+// ─────────────────────────────────
+// 2. МАТЕМАТИКА — 10 сұрақ
+// ─────────────────────────────────
+{
+  id:'math', name:'Математикалық сауаттылық', shortName:'Математика', count:10,
+  questions:[
+    { type:'single', text:'Алғашқы күні матаның 60%-ын, келесі күні қалғанының 40%-ын қолданғанда 96 метр мата қалған болса, барлығы неше метр мата болған?', options:['300 м','360 м','400 м','250 м'], answer:2 },
+    { type:'single', text:'Үш дос бірігіп өрік терді.\nТимур — барлығының ¼-і\nАйбек — барлығының 40%-ы\nАйдын — 28 кг\nАйбек терген өріктің массасы', options:['24 кг','20 кг','16 кг','32 кг'], answer:1 },
+    { type:'single', text:'Ішкі өлшемдері 60 см, 80 см, 100 см болатын мұздатқышқа қыры 20 см болатын текше тәрізді жәшіктер салынды. Мұздатқышқа ең көп дегенде неше жәшік балмұздақ салуға болады?', options:['60','65','84','80'], answer:0 },
+    { type:'single', text:'Оқушының «Бес асық» ойынынан 7 кезеңде жинаған ұпайлары: 7; 1; 8; 9; ?; 26; 43. Жазылмай қалған ұпай', options:['22','17','24','13'], answer:1 },
+    { type:'single', text:'Қыркүйек айының алғашқы 8 тәулігіндегі температура: 15°C, 19°C, 21°C, 18°C, 22°C, 25°C, 18°C, 22°C. Осы тәуліктердегі ауаның орташа температурасының медианасы', options:['22°C','20°C','24°C','3°C'], answer:1 },
+    { type:'single', text:'Бір әзілкеш 10 түрлі әзілдің кез келген 5-ін орындады. Орындалған әзілдердің реті маңызды емес болса, қанша түрлі топтама жасай алады?', options:['30240','252','120','28800'], answer:1 },
+    { type:'single', text:'Қатар: 1; 2; 4; 8; x; 32; y.\ny²/x² өрнегінің мәні қандай?', options:['16','64','49','25'], answer:0 },
+    { type:'single', text:'Ауданы 104-ке тең квадраттың боялған бөліктерінің ауданы қанша?\n(Боялған бөліктер симметриялы орналасқан)', options:['26','19','23','14'], answer:0 },
+    { type:'single', text:'Айырмасы 0,1-ге тең болатын бөлшектер:', options:['⅕ және ⅔','⅖ және ¼','⅗ және ½','⅗ және ⅓'], answer:2 },
+    { type:'single', text:'Суретке сәйкес келетін теңдік:\n(A шеңбері мен B шеңберінің қиылысы C деп белгіленген)', options:['A ∪ B = C','A ⊆ C = B','A ∩ B = C','B ⊆ C = A'], answer:2 },
+  ]
+},
+// ─────────────────────────────────
+// 3. ТАРИХ — 20 сұрақ
+// ─────────────────────────────────
+{
+  id:'history', name:'Қазақстан тарихы', shortName:'Тарих', count:20,
+  questions:[
+    { type:'single', text:'«Авестада» кездесетін андрондықтарға қатысты «вар» ұғымы', options:['қоныс түрлері','қылыштың түрі','әскери арбалар','жерлеу орын түрі'], answer:0 },
+    { type:'single', text:'1457 жылы ойраттар билеушісі Үз-Темір тайшыдан Әбілхайыр хан жеңілді', options:['Сарайшық маңында','Тараз маңында','Сығанақ маңында','Битөбе маңында'], answer:2 },
+    { type:'single', text:'Абылай хан жоңғарлармен соғыста ерлігі үшін «Дарабоз» атағын берген әскери қолбасшы', options:['Наурызбай','Бөгенбай','Райымбек','Қабанбай'], answer:3 },
+    { type:'single', text:'1917 жылы Қазақстандағы алғашқы азамат соғысының ошағы пайда болды', options:['Орынборда','Семейде','Петропавлда','Түркістанда'], answer:0 },
+    { type:'single', text:'1986 жылғы 16 желтоқсандағы Қазақстан Компартиясының шешімі бойынша республиканың бірінші хатшы қызметіне тағайындалған', options:['Г. Колбин','Д. Қонаев','Ж. Тәшенов','Ж. Шаяхметов'], answer:0 },
+    { type:'single', text:'«Ақтабан шұбырынды» оқиғасын бастан өткерген, жауынгерлік рухты дәріптеген жырау', options:['Шалкиіз','Асанқайғы','Марғасқа','Ақтамберді'], answer:3 },
+    { type:'single', text:'1731 жылы Омбы бекінісінің маңында болған оқиға', options:['Ж.Тіленшіұлы мен казак әскерлері арасында қақтығыс өтті','Исатай қолы Гегке әскеріне соққы берді','Қазактар мен орыс гарнизонның арасында қақтығыс','Кенесары Омбы бекінісіне шабуыл жасады'], answer:0 },
+    { type:'single', text:'Қасым хан туралы дұрыс дәйекті анықтаңыз', options:['Қазақ хандығын Еділ жағалауына дейін кеңейтті','Қазақ хан тағында ең ұзақ отырған билеуші','Қазақ хандығының негізін қалады','XV ғасырдың II ширегінде билік етті'], answer:0 },
+    { type:'single', text:'1836-1838 жж. Бөкей Ордасындағы көтерілістің жеңілу себебі', options:['Көтерілісшілердің айқын бағдарламасы болмады','Көтерілісшілердің қоныс аударуы','Көтеріліс басшыларының алауыздығы','Біріккен орыс-башқұрт қолына қарсы төтеп бере алмауы'], answer:3 },
+    { type:'single', text:'Шаруалардың ауылшаруашылық өнімдерін өндіруге деген ынтасының артуына серпін берген ЖЭС-тің іс-шарасы', options:['Азық-түлік салығын енгізу','Еңбек міндеткерлігін енгізу','Шаруашылыққа мемлекеттік монополия','Шаруашылықты ұжымдастыру'], answer:0 },
+    { type:'single', text:'Целиноград оқиғасы. Ерейментау қаласы орналасқан облысты анықтаңыз\n(1979 жылы неміс автономиясын құру туралы оқиға)', options:['Қарағанды','Павлодар','Семей','Ақмола'], answer:3 },
+    { type:'single', text:'Целиноград қаласының қазіргі атауын анықтаңыз', options:['Алматы','Астана','Ерейментау','Ақмола'], answer:1 },
+    { type:'single', text:'Неміс автономиясы құрамына енуге тиісті облыстарды анықтаңыз', options:['Жезқазған, Қарағанды','Торғай, Акмола','Павлодар, Семей','Қарағанды, Көкшетау'], answer:3 },
+    { type:'single', text:'Республика басшылығы мен МҚК-нің қамтамасыз етуге тырысқан шарасын анықтаңыз', options:['Діни алауыздықтың туындамауын','Қазақ тілді мектептердің көптеп ашылуын','Ақпараттың кеңінен жария болмауын','Тұрғындардың әлеуметтік жағдайының жақсаруын'], answer:2 },
+    { type:'single', text:'Целиноградтағы жастар шеруінің тарихи маңызын анықтаңыз', options:['Тоталитарлық жүйені күйретті','Қазақ жерінің біртұтастығын сақтауға өз үлесін қосты','Тәуелсіздікке ұмтылудың батыл қадамы болды','Алаш қайраткерін ақтауға қол жеткізді'], answer:1 },
+    { type:'single', text:'Урбандалу мәтіні. Қазақстанда қала халқының үлесі арта бастаған уақыт', options:['1970-жылдар','1940-жылдар','1960-жылдар','1950-жылдар'], answer:0 },
+    { type:'single', text:'Урбандалу мәтіні. Қала халқының үлес салмағының артуы', options:['Жаһандану','Эвакуациялау','Мобилизациялау','Урбандалу'], answer:3 },
+    { type:'single', text:'Урбандалу мәтіні. Кеңестік кезеңде Қазақстанда қалалар санының өсуіне әсер еткен жағдай', options:['Ауыл шаруашылығының дамуы','Отандастардың оралуы','Өнеркәсіптің дамуы','Тың жерлердің игерілуі'], answer:2 },
+    { type:'single', text:'Урбандалу мәтіні. Урбандалу үдерісіне байланысты дұрыс дәйек', options:['70-жылдары ауыл халқының үлесі 70%-ға жетті','Өнеркәсіптің дамуы қала санының артуына әсер етті','Қазақстанда қала халқының үлесі 70-жылдары азайды','Қала халқының үлесі оралмандар есебінен көбейді'], answer:1 },
+    { type:'single', text:'Қазақстан тәуелсіздікті қай жылы жариялады?', options:['1990','1991','1992','1993'], answer:1 },
+  ]
+},
+// ─────────────────────────────────
+// 4. БИОЛОГИЯ — 40 сұрақ
+// ─────────────────────────────────
+{
+  id:'biology', name:'Биология', shortName:'Биология', count:40,
+  questions:[
+    { type:'single', text:'Антиденелердің антигенге әсер ету сипатының коагуляциялаушы тобына жатады', options:['антитоксиндер','преципитиндер','гемолизиндер','бактериолизиндер'], answer:1 },
+    { type:'single', text:'Галактоза қалдықтарынан құралған зат', options:['Инулин','Целлюлоза','Пектинді заттар','Крахмал'], answer:2 },
+    { type:'single', text:'Шегірткенің реңі жапырақ түсімен бірдей болуы', options:['Еліктеуіш','Бөлшектену','Көлегейлену','Бүркеніш'], answer:3 },
+    { type:'single', text:'Жасуша орталығының центриольдері жасуша полюсіне тартылып, бөліну ұршығы түзіледі', options:['Профаза','Метафаза','Анафаза','Телофаза'], answer:0 },
+    { type:'single', text:'Ферменттердің электрохимиялық қасиеті', options:['Ферменттердің төмен арнайылығы','Изоэлектрлік нүктесі','Жартылай өткізгіш мембраналар арқылы өтуі','Су тартатын заттардың әрекеті кезінде өз белсенділіктерін жоғалтуы'], answer:1 },
+    { type:'single', text:'Қарапайым нәруыздар тобына жатады', options:['Протеогликандар','Казеин','Родопсин','Глютелин'], answer:3 },
+    { type:'single', text:'Гендік инженерия техникасының 3-ші жүйесі', options:['Қажетті генді бөліп алу','Генетикалық элементтерге ендіру','Реципиент-организміне вектор енгізу','Гендерді идентификациялау және іріктеу'], answer:2 },
+    { type:'single', text:'Әрбір сперматоциттен төрт сперматозоид жетіледі', options:['Көбею кезеңі','Қалыптасу кезеңі','Пісіп-жетілу кезеңі','Өсу кезеңі'], answer:2 },
+    { type:'single', text:'ТАТА-бокс орналасады', options:['Терминаторда','Старттық кодонда','Промоторда','РНҚ-полимеразада'], answer:2 },
+    { type:'single', text:'ДНҚ-ның РНҚ-дан айырмашылығы', options:['Бір тізбекті','Трансляция үшін матрица','Генетикалық ақпаратты сақтайды','Нәруыз синтезіне жауапты'], answer:2 },
+    { type:'single', text:'Транскрипциялық репрессорды бұғаттайды', options:['ДНҚ репликациясы','ДНҚ метилденуі','ДНҚ репарациясы','ДНҚ рекомбинациясы'], answer:1 },
+    { type:'single', text:'Балалардың көздерінде болатын ісік ауруы', options:['Ретинобластома','Ретровирус','Дюшен миодистрофиясы','Шизофрения'], answer:0 },
+    { type:'single', text:'м-РНҚ кодондары мен нәруыздағы аминқышқылдарының сызықтық реттілігінің сәйкестігі', options:['Арнайылылық','Коллинеарлылық','Триплеттілік','Үзіліссіздік'], answer:1 },
+    { type:'single', text:'Гольджи аппаратының ЭПТ-ға қараған жағы', options:['Дистальды','Транс полюстік','Қалыптастырушы','Жетілген'], answer:2 },
+    { type:'single', text:'Сіңір үзілген кездегі бұлшықеттің жиырылуы', options:['Изотоникалық','Ауксотоникалық','Изометриялық','Сонометриялық'], answer:2 },
+    { type:'single', text:'Хемосинтез процесін ашқан ғалым', options:['И. Мечников','С. Виноградский','А. Курсанов','П. Павлов'], answer:1 },
+    { type:'single', text:'Заттардың мембрана арқылы басқа қосылыстарға тәуелсіз тасымалдануы', options:['Симпорт','Юнипорт','Антипорт','Апопласт'], answer:1 },
+    { type:'single', text:'3-трофикалық деңгейді құрайды', options:['I реттік консументтер','II реттік консументтер','III реттік консументтер','IV реттік консументтер'], answer:1 },
+    { type:'single', text:'Бір белгінің дамуын қуаттайтын бірнеше аллельді емес гендердің бірігіп қызмет атқаруы', options:['Эпистаз','Комплементарлы','Фенотип','Полимерия'], answer:1 },
+    { type:'single', text:'АТФ молекула құрамындағы фосфат топтары арасындағы байланыс', options:['3-5-фосфодиэфирлі','Макроэргиялық','Сутектік','Вандер-Ваальс күші'], answer:1 },
+    { type:'single', text:'1 грамм нәруыз ыдырағанда бөлінетін энергия мөлшері', options:['17,8 кДж','23,4 кДж','38,9 кДж','36,6 кДж'], answer:0 },
+    { type:'single', text:'Нуклеотидтің орташа молекулалық массасы', options:['567','456','345','234'], answer:0 },
+    { type:'single', text:'Трипоносомадан алынатын ісікке қарсы препарат', options:['Амилаза','Лизин','Круцин','Мелазин'], answer:2 },
+    { type:'single', text:'Антибиотик алынуға қолданылатын саңырауқұлақ', options:['Азолла','Спирулина','Цефалоспорин','Мендруин'], answer:2 },
+    { type:'single', text:'Сүт құрамындағы фосфопротеин', options:['Казеин','Фосфофруктокиназа','Ретиноцит','Родопсин'], answer:0 },
+    { type:'single', textId:'bio_ojj', text:'Қозғалыс және сезімтал орталықтары орналасқан ортаңғы мидың бөлігі', options:['Көру төмпешігі','Қызыл ядро мен қара зат','Төмпешікасты аймақ','Солғын дене'], answer:1 },
+    { type:'single', textId:'bio_ojj', text:'Самай және төбе бөліктерін ажыратады', options:['Бүйірлік жүлге','Төбе-шүйдеаралық жүлге','Самайлық жүлге','Орталық жүлге'], answer:0 },
+    { type:'single', textId:'bio_ojj', text:'Ми діңіне кірмейтін ми бөлімі', options:['Сопақша ми','Ортаңғы ми','Үлкен ми сыңарлары','Аралық ми'], answer:2 },
+    { type:'single', textId:'bio_ojj', text:'Мидың сол жақ бөлімі жауап береді', options:['Логикалық ойлауға','Шығармашылыққа','Кеңістіктік-бейнелі ойлауға','Музыкаға бейімділікке'], answer:0 },
+    { type:'single', textId:'bio_ojj', text:'Мойын-иықтан шығатын жұлын иірімдері басқарады', options:['Сегізкөз','Ортан жілік','Кәрі жілік','Құйымшақ'], answer:2 },
+    // Сәйкестендіру (5 сұрақ)
+    { type:'match', text:'Тасымалдану түрлерін сәйкестендіріңіз', pairs:[{left:'1. Енжар',answer:'B'},{left:'2. Активті',answer:'C'}], allRight:['A) Апопласт','B) Диффузия','C) Экзоцитоз','D) Суберин'] },
+    { type:'match', text:'Рецепторларды тасымалдану жылдамдығымен сәйкестендіріңіз', pairs:[{left:'1. Баяу',answer:'D'},{left:'2. Жылдам',answer:'A'}], allRight:['A) Пачини','B) Паскель','C) Кельвин','D) Руффин'] },
+    { type:'match', text:'A.И.Опарин бойынша тіршіліктің қалыптасу кезеңдерін сәйкестендіріңіз', pairs:[{left:'1. ІІ кезең',answer:'D'},{left:'2. ІІІ кезең',answer:'A'}], allRight:['A) Коацерваттар эволюциясы','B) Коацерват регенерациясы','C) Коацерваттар пролиферациясы','D) Коацервация процесі'] },
+    { type:'match', text:'Біржасушалылардың қозғалу мүшелерін сәйкестендіріңіз', pairs:[{left:'1. Кірпікшелер',answer:'C'},{left:'2. Жалғанаяқтар',answer:'A'}], allRight:['A) Амеба','B) Қандала','C) Инфузория','D) Эвглена'] },
+    { type:'match', text:'Сүйек түрлерін сәйкестендіріңіз', pairs:[{left:'1. Жалпақ сүйек',answer:'D'},{left:'2. Түтікті сүйек',answer:'B'}], allRight:['A) Толарсақ','B) Тоқпан','C) Білезік','D) Төссүйек'] },
+    // Көпжауапты (5 сұрақ)
+    { type:'multi', text:'Транскрипция принциптері', options:['Комплементарлық','Параллельдік','Биполярлық','Симметриялық','Бастамасыздық','Униполярлық'], answers:[0,4] },
+    { type:'multi', text:'Электромагниттік сәуленудің негізгі сипаттамалары', options:['Толқын жиілігі','Толқын ұзындығы','Толқын серпінісі','Толқын сәулеленуі','Толқын поляризациясы','Толқын жылдамдығы'], answers:[0,1,4,5] },
+    { type:'multi', text:'Биоинформатиканың негізгі бағыттары', options:['Графикалық геномика','Тізбектер биоинформатикасы','Компьютерлік геномика','Құрылымдық геномика','Сатылы биоинформатика','Есептеуші геномика'], answers:[1,3,5] },
+    { type:'multi', text:'Эпштейн-Барр вирусы қоздыратын аурулар', options:['Ретинобластома','В және С гепатиті','Беркит лимфомасы','Көмейдегі обыр','Папиллома','Мұрын қуысындағы обыр'], answers:[2,3,5] },
+    { type:'multi', text:'Жыныспен тіркескен белгілердің тұқымқуалау типтерінің белгілері', options:['Аурулар Х хромосомада көрінеді','Науқас ер адамнан тек ұлдарына беріледі','Науқас ер адамдан тек қыздарына беріледі','Аурулар У хромосомада көрінеді','Науқас әйелден әрі ұлдарына, әрі қыздарына беріледі','Науқас әйелден тек қыздарына беріледі'], answers:[0,2,4] },
+  ]
+},
+// ─────────────────────────────────
+// 5. ХИМИЯ — 40 сұрақ
+// ─────────────────────────────────
+{
+  id:'chemistry', name:'Химия', shortName:'Химия', count:40,
+  questions:[
+    { type:'single', text:'Калий хлориді мен хлорсутектегі байланыстың түрі', options:['иондық және ковалентті полюсті','иондық және ковалентті полюссіз','металдық және иондық','металдық және ковалентті полюсті'], answer:0 },
+    { type:'single', text:'KMnO₄ + HCl → реакциясындағы тотықсыздандырғыштың алдына қойылатын коэффициент', options:['16','8','5','2'], answer:1 },
+    { type:'single', text:'II топтың негізгі топша элементтерінде', options:['атом радиустары бірдей','энергетикалық деңгей саны бірдей','иондану энергиясы бірдей','валенттік электрон саны бірдей'], answer:3 },
+    { type:'single', text:'Гидролиз катион бойынша жүреді', options:['Mg(NO₃)₂, K₂SO₄','NaNO₂, KCl','MgSO₄, K₂CO₃','Cr₂(SO₄)₃, ZnCl₂'], answer:3 },
+    { type:'single', text:'K + H₂SO₄(конц) → K₂SO₄ + H₂S + H₂O реакция теңдеуіндегі барлық коэффициенттер қосындысы', options:['21','32','15','22'], answer:0 },
+    { type:'single', text:'LiCl мен H₃PO₄ арасындағы реакциядағы толық иондық теңдеудегі коэффициенттер қосындысы', options:['18','15','17','16'], answer:1 },
+    { type:'single', text:'Зат мөлшері 0,03 моль болатын калий манганатының массасы', options:['5,91 г','4,74 г','24,8 г','47,5 г'], answer:1 },
+    { type:'single', text:'Адам организмі әлсірегенде жасанды жолмен тамақтандыруда қолданылатын зат', options:['фруктоза','крахмал','глюкоза','мальтоза'], answer:2 },
+    { type:'single', text:'Гексанның изомері', options:['2,3-диметилбутан','2,3-диметилпентан','2-метилбутан','2,2-диметилпропан'], answer:0 },
+    { type:'single', text:'Фенолға тән сапалық реактив', options:['FeCl₃','Cu(OH)₂','CuO','KMnO₄'], answer:0 },
+    { type:'single', text:'Мыс(II) сульфаты мен калий гидроксидінің арасындағы толық және қысқартылған реакция теңдеулерінің коэффициенттерінің қосындылары', options:['10 және 5','10 және 4','11 және 4','9 және 5'], answer:0 },
+    { type:'single', text:'Азот келесі затпен әрекеттескенде тотықсыздандырғыш қасиет көрсетеді', options:['оттек','гелий','сутек','магний'], answer:0 },
+    { type:'single', text:'2SO₂(г) + O₂(г) ⇄ 2SO₃ + Q химиялық тепе-теңдікті реагенттер жағына ығыстыратын жағдайлар', options:['температураны төмендету, қысымды арттыру','O₂ концентрациясын төмендету, қысымды төмендету','температураны жоғарылату, қысымды арттыру','SO₃ концентрациясын төмендету, қысымды төмендету'], answer:2 },
+    { type:'single', text:'Формальдегидтегі σ – байланыстар саны', options:['5','3','4','2'], answer:1 },
+    { type:'single', text:'2,24 л аммиак оттекпен катализдік тотыққан кезде түзілетін газдың көлемі', options:['22,4 л','56 л','2,24 л','44,8 л'], answer:2 },
+    { type:'single', text:'Көмір шала жанғанда түзілген газды толық жаққанда 56 л CO₂ түзілді. Жұмсалған оттектің көлемі (қ.ж.)', options:['44,8 л','28,0 л','22,4 л','56,0 л'], answer:1 },
+    { type:'single', text:'136 г пентадиен-1,3 жанғанда түзілетін CO₂ зат мөлшері (қ.ж.)', options:['10 моль','5 моль','4 моль','7 моль'], answer:0 },
+    { type:'single', text:'H₃PO₄ 250 мл, 0,5 моль/л ерітіндісін даярлау үшін ω=20%, тығыздығы 1,25 г/мл ерітіндісінің көлемі', options:['25 мл','26 мл','49 мл','36 мл'], answer:0 },
+    { type:'single', text:'ω(SO₃)=20% болатын олеум алу үшін ω(H₂SO₄)=49% болатын 300 г ерітіндісіне қосуға қажетті SO₃ массасы', options:['245 г','925 г','980 г','660 г'], answer:0 },
+    { type:'single', text:'Метан мен этан қоспасының массасы 11 г, көлемі 13,44 л. Қоспадағы газдардың көлемдік үлестері', options:['73,3%; 26,7%','83,3%; 16,7%','63,3%; 36,7%','53,3%; 46,7%'], answer:1 },
+    { type:'single', text:'3H₂S + 8HNO₃(конц) → ... + ... + 4H₂O реакциясының өнімдері', options:['3H₂SO₄, 8NO','2H₂SO₄, 8NO','3H₂SO₄, 4NO','3H₂SO₄, 6NO'], answer:0 },
+    { type:'single', text:'24 г көмірек жанғанда түзілген CO₂ зат мөлшері', options:['3 моль','5 моль','2 моль','4 моль'], answer:2 },
+    { type:'single', text:'100 л (қ.ж.) CO₂:O₂:CO = 1:2:4 қатынасындағы газдар қоспасының массасы', options:['140 г','110 г','120 г','130 г'], answer:0 },
+    { type:'single', text:'Массасы 25 г 20%-дық олеумнен 10%-дық H₂SO₄ алу үшін қанша су қажет?', options:['225,36 г','236,25 г','325,62 г','226,35 г'], answer:0 },
+    { type:'single', text:'Ацетонның формуласы', options:['CH₃COCH₃','CH₃COH','CH₃COCH(CH₃)CH₃','CH₃COCH₂CH₃'], answer:0 },
+    // Газдар мәтіні
+    { type:'single', textId:'chem_gas', text:'Газдар мәтіні. Иісі бар газ', options:['NO','H₂','COCl₂','CO'], answer:2 },
+    { type:'single', textId:'chem_gas', text:'Газдар мәтіні. Сулы ерітіндісі қышқылдық қасиет көрсететін, ыдыста сақтауға болмайтын газ', options:['COCl₂','HF','NO₂','H₂S'], answer:1 },
+    { type:'single', textId:'chem_gas', text:'Газдар мәтіні. Дымқыл индикатор қағазында көктеу көрсететін газдың өнеркәсіпте алыну теңдеуіндегі коэффициенттер қосындысы', options:['6','10','5','8'], answer:1 },
+    { type:'single', textId:'chem_gas', text:'Газдар мәтіні. 20 л түссіз газ + 30 л оттек → қызыл-қоңыр газ 16,8 л. Өнімнің шығымы (%)', options:['67','84','56','85'], answer:1 },
+    { type:'single', textId:'chem_gas', text:'Газдар мәтіні. 50 мл, тығыздығы 1,2 г/мл, 30%-тік NaOH ерітіндісімен бейтараптандырылған газдың (қ.ж.) көлемі', options:['20,16 л','10,08 л','11,2 л','5,04 л'], answer:1 },
+    // Сәйкестендіру (5 сұрақ)
+    { type:'match', text:'Реакция теңдеулерін коэффициенттер қосындысымен сәйкестендіріңіз\nA) 3Cu + 8HNO₃(сұйыт.) = 3Cu(NO₃)₂ + 2NO + 4H₂O\nB) Cu + 4HNO₃(конц.) = Cu(NO₃)₂ + 2NO₂ + 2H₂O', pairs:[{left:'A) 3Cu + 8HNO₃(сұйыт.)',answer:'2)'},{left:'B) Cu + 4HNO₃(конц.)',answer:'4)'}], allRight:['1) 4','2) 11','3) 5','4) 8'] },
+    { type:'match', text:'Өнімдерді реагенттердің зат мөлшері қатынасымен сәйкестендіріңіз\nA) алюминий дигидроксохлориді\nB) алюминий гидроксобромиді', pairs:[{left:'A) алюминий дигидроксохлориді',answer:'3)'},{left:'B) алюминий гидроксобромиді',answer:'2)'}], allRight:['1) ν(Al(OH)₃):ν(HCl)=1:2','2) ν(Al(OH)₃):ν(HBr)=1:1','3) ν(Al(OH)₃):ν(HCl)=1:1','4) ν(Al(OH)₃):ν(HBr)=1:2'] },
+    { type:'match', text:'Реакция өнімдерімен сәйкестендіріңіз\nA) циклогександы дегидрлеу\nB) бензолды алкендермен алкилдеу', pairs:[{left:'A) циклогексан дегидрлеу',answer:'3)'},{left:'B) бензол алкилдеу',answer:'2)'}], allRight:['1) бензол + 4 молекула H₂','2) изопропилбензол','3) бензол + 3 молекула H₂','4) толуол + HCl'] },
+    { type:'match', text:'Көміртек атомдары арасындағы байланыс ұзындығымен сәйкестендіріңіз\nA) Ацетилен\nB) Бензол', pairs:[{left:'A) Ацетилен',answer:'3)'},{left:'B) Бензол',answer:'1)'}], allRight:['1) 0,140 нм','2) 0,154 нм','3) 0,120 нм','4) 0,134 нм'] },
+    { type:'match', text:'Тотығу реакцияларын өнімдерімен сәйкестендіріңіз\nA) R–CH₂OH + [O] →\nB) R₁–CH(OH)–R₂ + [O] →', pairs:[{left:'A) R–CH₂OH + [O]',answer:'2)'},{left:'B) R₁–CH(OH)–R₂ + [O]',answer:'1)'}], allRight:['1) R₁–CO–R₂','2) R–CHO','3) R₁–O–R₂','4) R–OH'] },
+    // Көпжауапты (5 сұрақ)
+    { type:'multi', text:'X→(α)→Y→(α)→Z→(β)→²¹⁸₈₅At. Радиоактивті ыдырау кезіндегі X, Y және Z', options:['²¹⁸₈₄Po','²²²₈₆Rn','¹⁹⁷₈₁Tl','²⁰⁰₈₁Tl','²²⁴₈₈Ra','²²⁶₈₈Ra'], answers:[1,4,5] },
+    { type:'multi', text:'2H₂(г) + O₂(г) = 2H₂O(г) + Q тура реакцияның жылдамдығын арттыратын фактор', options:['O₂ концентрациясын төмендету','O₂ концентрациясын көбейту','H₂ концентрациясын көбейту','H₂O концентрациясын көбейту','H₂ концентрациясын төмендету','катализатор қосу'], answers:[1,2,5] },
+    { type:'multi', text:'Этиламиннің жану реакция теңдеуіндегі коэффициенттер қосындысы', options:['17','43','18','23','21','11'], answers:[1] },
+    { type:'multi', text:'Көміртек концентрлі H₂SO₄-пен әрекеттескенде түзілетін өнімдер', options:['SO₃','CO','H₂S','CO₂','H₂O','SO₂'], answers:[3,4,5] },
+    { type:'multi', text:'ω=10% NaOH ерітіндісі (тығыздығы 0,9 г/мл) арқылы 11,2 л H₂S (қ.ж.) өткізілді. NaOH ерітіндісінің көлемі және орта тұздың (шығымы 80%) массасы', options:['0,444 л','444,4 мл','400,0 мл','40,0 г','31,2 г','36,0 г'], answers:[1,4] },
+  ]
+}
+];
+
+// ════════════════════════════════════════════
+// TOTAL
+// ════════════════════════════════════════════
+const TOTAL = SUBJECTS.reduce((s,sub)=>s+sub.count,0);
+document.querySelectorAll('.login-info strong').forEach(el=>{ if(el.textContent.includes('сұрақ')) el.textContent=TOTAL+' сұрақ · 5 пән'; });
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let studentName='', answers={}, curSI=0, curQI=0;
+let timerInterval=null, secondsLeft=4*60*60;
+
+function qKey(si,qi){ return si+'_'+qi; }
+
+function startExam(){
+  const ln=document.getElementById('lastName').value.trim();
+  const fn=document.getElementById('firstName').value.trim();
+  if(!ln||!fn){alert('Аты-жөніңізді толық енгізіңіз!');return;}
+  studentName=ln+' '+fn;
+  document.getElementById('headerName').textContent='· '+studentName;
+  document.getElementById('totalCountSidebar').textContent='/ '+TOTAL;
+  showScreen('examScreen');
+  buildSidebar(); renderQuestion(); startTimer();
+}
+
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+function startTimer(){
+  timerInterval=setInterval(()=>{ secondsLeft--; updateTimerDisplay(); if(secondsLeft<=0){clearInterval(timerInterval);finishExam(true);}},1000);
+}
+function updateTimerDisplay(){
+  const h=Math.floor(secondsLeft/3600),m=Math.floor((secondsLeft%3600)/60),s=secondsLeft%60;
+  document.getElementById('timerDisplay').textContent=h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  document.getElementById('timerBox').className='timer-box'+(secondsLeft<600?' warning':'');
+}
+
+function isAnswered(si,qi){
+  const key=qKey(si,qi),q=SUBJECTS[si].questions[qi],ans=answers[key];
+  if(!ans) return false;
+  if(q.type==='single') return ans.single!==undefined;
+  if(q.type==='multi') return ans.multi&&ans.multi.length>0;
+  if(q.type==='match') return ans.match&&Object.keys(ans.match).length===q.pairs.length;
+  return false;
+}
+function isPartial(si,qi){
+  const key=qKey(si,qi),q=SUBJECTS[si].questions[qi],ans=answers[key];
+  if(!ans) return false;
+  if(q.type==='match') return ans.match&&Object.keys(ans.match).length>0&&Object.keys(ans.match).length<q.pairs.length;
+  return false;
+}
+
+function buildSidebar(){
+  const tabs=document.getElementById('subjectTabs'); tabs.innerHTML='';
+  SUBJECTS.forEach((sub,i)=>{
+    const d=document.createElement('div');
+    d.className='subject-tab'+(i===0?' active':'');
+    d.id='subtab_'+i; d.onclick=()=>jumpToSubject(i);
+    d.innerHTML='<span>'+sub.shortName+'</span><span class="sub-progress" id="subprog_'+i+'">0/'+sub.count+'</span>';
+    tabs.appendChild(d);
+  });
+  buildQGrid(); updateProgress();
+}
+
+function buildQGrid(){
+  const grid=document.getElementById('qGrid'); grid.innerHTML='';
+  SUBJECTS[curSI].questions.forEach((_,qi)=>{
+    const d=document.createElement('div'); d.className='q-dot';
+    d.id='qdot_'+qi; d.textContent=qi+1;
+    if(isAnswered(curSI,qi)) d.classList.add('answered');
+    else if(isPartial(curSI,qi)) d.classList.add('partial');
+    if(qi===curQI) d.classList.add('current');
+    d.onclick=()=>jumpToQuestion(qi);
+    grid.appendChild(d);
+  });
+}
+
+function updateProgress(){
+  let total=0;
+  SUBJECTS.forEach((sub,si)=>{
+    let cnt=0;
+    sub.questions.forEach((_,qi)=>{if(isAnswered(si,qi))cnt++;});
+    const el=document.getElementById('subprog_'+si);
+    if(el) el.textContent=cnt+'/'+sub.count;
+    total+=cnt;
+  });
+  document.getElementById('answeredCount').textContent=total+' жауап';
+  document.getElementById('progressFill').style.width=(total/TOTAL*100)+'%';
+}
+
+let textCollapsed = {};
+
+function renderQuestion(){
+  const sub=SUBJECTS[curSI], q=sub.questions[curQI];
+  const key=qKey(curSI,curQI);
+  if(!answers[key]) answers[key]={};
+
+  document.getElementById('currentSubjectName').textContent=sub.name;
+  document.getElementById('currentSubjectMeta').textContent=(curQI+1)+' / '+sub.count+' сұрақ';
+
+  // Badge
+  let badge='';
+  if(q.type==='match') badge='<span class="question-badge badge-match">Сәйкестендіру</span>';
+  else if(q.type==='multi') badge='<span class="question-badge badge-multi">Көпжауапты</span>';
+  document.getElementById('questionNum').innerHTML='Сұрақ '+(curQI+1)+badge;
+  document.getElementById('questionText').textContent=q.text;
+
+  // Text block (Оқу сауаттылығы)
+  const tba=document.getElementById('textBlockArea');
+  tba.innerHTML='';
+  if(q.textId && TEXTS[q.textId]){
+    const T=TEXTS[q.textId];
+    const colKey=curSI+'_'+q.textId;
+    const collapsed=textCollapsed[colKey];
+    const div=document.createElement('div');
+    div.className='text-block';
+    div.innerHTML=`<div class="text-block-label">${T.label}</div>
+      <div class="text-block-content" id="tbc_${colKey}" style="${collapsed?'display:none':''}">` +
+      T.content.replace(/</g,'&lt;').replace(/>/g,'&gt;') +
+      `</div>
+      <div class="text-block-toggle" onclick="toggleText('${colKey}')">${collapsed?'▼ Мәтінді ашу':'▲ Мәтінді жасыру'}</div>`;
+    tba.appendChild(div);
+  }
+
+  // Body
+  const body=document.getElementById('questionBody');
+  if(q.type==='single') renderSingle(body,q,key);
+  else if(q.type==='match') renderMatch(body,q,key);
+  else if(q.type==='multi') renderMulti(body,q,key);
+
+  document.getElementById('btnPrev').disabled=(curSI===0&&curQI===0);
+  const isLast=(curSI===SUBJECTS.length-1&&curQI===SUBJECTS[curSI].questions.length-1);
+  document.getElementById('btnNext').disabled=isLast;
+  updateSubjectTabs(); buildQGrid();
+}
+
+function toggleText(colKey){
+  textCollapsed[colKey]=!textCollapsed[colKey];
+  const el=document.getElementById('tbc_'+colKey);
+  const toggle=el.nextElementSibling;
+  if(textCollapsed[colKey]){el.style.display='none';toggle.textContent='▼ Мәтінді ашу';}
+  else{el.style.display='';toggle.textContent='▲ Мәтінді жасыру';}
+}
+
+function renderSingle(body,q,key){
+  const L=['A','B','C','D','E','F'];
+  body.innerHTML='<div class="options-list">'+
+    q.options.map((opt,i)=>`<div class="option-item${answers[key].single===i?' selected':''}" onclick="selectSingle(${i})">
+      <div class="option-letter">${L[i]}</div>
+      <div class="option-text">${opt}</div></div>`).join('')+'</div>';
+}
+function selectSingle(i){
+  const key=qKey(curSI,curQI);
+  answers[key].single=i;
+  renderQuestion(); updateProgress();
+}
+
+function renderMatch(body,q,key){
+  if(!answers[key].match) answers[key].match={};
+  body.innerHTML='<div class="match-container">'+
+    q.pairs.map((p,pi)=>`<div class="match-row">
+      <div class="match-left">${p.left}</div>
+      <div class="match-arrow">→</div>
+      <select class="match-select${answers[key].match[pi]?' filled':''}" onchange="selectMatch(${pi},this.value)">
+        <option value="">— таңдаңыз —</option>
+        ${q.allRight.map(r=>`<option value="${r}"${answers[key].match[pi]===r?' selected':''}>${r}</option>`).join('')}
+      </select></div>`).join('')+'</div>';
+}
+function selectMatch(pi,val){
+  const key=qKey(curSI,curQI);
+  if(!answers[key].match) answers[key].match={};
+  if(val) answers[key].match[pi]=val; else delete answers[key].match[pi];
+  buildQGrid(); updateProgress();
+  document.querySelectorAll('.match-select').forEach(s=>{ s.className='match-select'+(s.value?' filled':''); });
+}
+
+function renderMulti(body,q,key){
+  if(!answers[key].multi) answers[key].multi=[];
+  body.innerHTML='<div class="multi-list">'+
+    q.options.map((opt,i)=>`<div class="multi-item${answers[key].multi.includes(i)?' selected':''}" onclick="toggleMulti(${i})">
+      <div class="multi-checkbox">${answers[key].multi.includes(i)?'✓':''}</div>
+      <div class="multi-text">${opt}</div></div>`).join('')+'</div>';
+}
+function toggleMulti(i){
+  const key=qKey(curSI,curQI);
+  if(!answers[key].multi) answers[key].multi=[];
+  const idx=answers[key].multi.indexOf(i);
+  if(idx>=0) answers[key].multi.splice(idx,1); else answers[key].multi.push(i);
+  renderQuestion(); updateProgress();
+}
+
+function updateSubjectTabs(){
+  SUBJECTS.forEach((_,i)=>{
+    const t=document.getElementById('subtab_'+i);
+    if(t){if(i===curSI) t.classList.add('active'); else t.classList.remove('active');}
+  });
+}
+function navigate(dir){
+  let qi=curQI+dir, si=curSI;
+  if(qi<0){si--;if(si<0)return;qi=SUBJECTS[si].questions.length-1;}
+  else if(qi>=SUBJECTS[si].questions.length){si++;if(si>=SUBJECTS.length)return;qi=0;}
+  curSI=si; curQI=qi; renderQuestion();
+}
+function jumpToSubject(si){curSI=si;curQI=0;renderQuestion();}
+function jumpToQuestion(qi){curQI=qi;renderQuestion();}
+
+function confirmFinish(){
+  let u=0;
+  SUBJECTS.forEach((sub,si)=>sub.questions.forEach((_,qi)=>{if(!isAnswered(si,qi))u++;}));
+  if(u>0){document.getElementById('unansweredWarning').classList.add('show');document.getElementById('modalText').innerHTML='<strong>'+u+' сұрақ жауапсыз</strong> қалды.<br>Дегенмен тестті аяқтауды растайсыз ба?';}
+  else{document.getElementById('unansweredWarning').classList.remove('show');document.getElementById('modalText').textContent='Барлық сұраққа жауап бердіңіз. Тестті аяқтауды растайсыз ба?';}
+  document.getElementById('confirmModal').classList.add('open');
+}
+function closeModal(){document.getElementById('confirmModal').classList.remove('open');}
+function finishExam(timeUp=false){closeModal();clearInterval(timerInterval);showResult(timeUp);}
+
+function calcScore(si,qi){
+  const q=SUBJECTS[si].questions[qi],ans=answers[qKey(si,qi)];
+  if(!ans) return 0;
+  if(q.type==='single') return ans.single===q.answer?1:0;
+  if(q.type==='match'){
+    let c=0;q.pairs.forEach((p,pi)=>{if(ans.match&&ans.match[pi]===p.answer)c++;});
+    return c===q.pairs.length?1:0;
+  }
+  if(q.type==='multi'){
+    if(!ans.multi||ans.multi.length===0) return 0;
+    const sel=new Set(ans.multi),corr=new Set(q.answers);
+    if(sel.size!==corr.size) return 0;
+    for(let v of corr) if(!sel.has(v)) return 0;
+    return 1;
+  }
+  return 0;
+}
+
+function showResult(timeUp){
+  showScreen('resultScreen');
+  let totalScore=0;
+  const subScores=SUBJECTS.map((sub,si)=>{
+    let correct=0;
+    sub.questions.forEach((_,qi)=>{correct+=calcScore(si,qi);});
+    totalScore+=correct;
+    return{name:sub.name,correct,total:sub.count};
+  });
+  const pct=Math.round(totalScore/TOTAL*100);
+  const medal=pct>=90?'🏆':pct>=75?'🥇':pct>=60?'🥈':pct>=40?'🥉':'📝';
+  document.getElementById('resultMedal').textContent=medal;
+  document.getElementById('resultName').textContent=studentName;
+  document.getElementById('resultScore').innerHTML=totalScore+' <span>/ '+TOTAL+'</span>';
+  document.getElementById('resultPercent').textContent=pct+'% · '+(timeUp?'Уақыт бітті':'Тест аяқталды');
+  const c=document.getElementById('resultSubjects'); c.innerHTML='';
+  subScores.forEach(s=>{
+    const p=Math.round(s.correct/s.total*100);
+    const row=document.createElement('div'); row.className='result-subject-row';
+    row.innerHTML='<div class="rsr-name">'+s.name+'</div><div class="rsr-bar-wrap"><div class="rsr-bar" style="width:'+p+'%"></div></div><div class="rsr-score">'+s.correct+'/'+s.total+'</div>';
+    c.appendChild(row);
+  });
+  sendToTelegram(studentName, totalScore, pct, subScores, timeUp);
+}
+
+function sendToTelegram(name, total, pct, subScores, timeUp) {
+  const BOT_TOKEN = '8990018387:AAFfEf8-5k_0w-h4jIuulKL0uwSNHoDKrj4';
+  const CHAT_ID = '6970145934';
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'});
+  const medal = pct>=90?'🏆':pct>=75?'🥇':pct>=60?'🥈':pct>=40?'🥉':'📝';
+  const TOTAL_MAX = SUBJECTS.reduce((s,sub)=>s+sub.count,0);
+  let subLines = '';
+  subScores.forEach(s=>{
+    const n = s.name;
+    const emoji = n.includes('иол')?'🧬':n.includes('имия')||n.includes('атем')?'🧪':n.includes('еогр')?'🗺':n.includes('тори')?'📜':n.includes('зақ')||n.includes('іл')?'📖':'📚';
+    subLines += emoji+' '+n+': '+s.correct+'/'+s.total+' ('+Math.round(s.correct/s.total*100)+'%)\n';
+  });
+  const msg =
+    '📊 *Жаңа нәтиже!*\n'+
+    '━━━━━━━━━━━━━━━\n'+
+    '👤 *Аты:* '+name+'\n'+
+    '🕐 *Уақыт:* '+dateStr+'\n'+
+    '⏱ *Күй:* '+(timeUp?'Уақыт бітті ⌛':'Өз еркімен тапсырды ✅')+'\n'+
+    '━━━━━━━━━━━━━━━\n'+
+    subLines+
+    '━━━━━━━━━━━━━━━\n'+
+    medal+' *Жалпы: '+total+'/'+TOTAL_MAX+' ('+pct+'%)*';
+  fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({chat_id:CHAT_ID, text:msg, parse_mode:'Markdown'})
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
